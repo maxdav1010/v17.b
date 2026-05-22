@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1f3d2b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Cubons V17 V45 Schaeffer résineux</title>
+</head>
+<body>
+<header><div class="header-line"><div><h1>Cubons V17 V45 Schaeffer résineux</h1><p>feuillus Adrian II, résineux Schaeffer rapide par V45</p><div id="sessionBadge" class="session-badge">Session active</div></div><div class="mode-toggles"><button id="gloveToggle" class="glove-toggle">🌧️ Pluie</button><button id="bigFingerToggle" class="glove-toggle">🖐️ Gros doigts</button></div></div></header>
+<nav>
+  <button data-tab="modeEmploi" class="active">Mode d'emploi</button>
+  <button data-tab="sessions">Sessions</button>
+  <button data-tab="parametrages">Paramétrages</button>
+  <button data-tab="saisie">Saisie</button>
+  <button data-tab="synthese">Synthèse</button>
+</nav>
+<main>
+<section id="sessions" class="tab">
+  <div class="card">
+    <h2>Sessions sauvegardées</h2>
+    <p class="muted">Chaque chantier est sauvegardé automatiquement. Vous pouvez commencer une autre propriété puis revenir ici pour reprendre une saisie.</p>
+    <button id="newSession" class="primary">+ Nouvelle session</button>
+    <div id="sessionsList"></div>
+  </div>
+</section>
+
+<section id="parametrages" class="tab">
+  <div class="card">
+    <h2>Paramétrages du chantier</h2>
+    <label>Nom du fichier</label>
+    <input id="chantier" placeholder="ex : Cubage forêt parcelle 12" />
+    <label>Martelage / estimation</label>
+    <input id="martelage" placeholder="Ex : Prénom et Nom" />
+    <label>Observations / points importants</label>
+    <textarea id="observations" placeholder="Observations importantes"></textarea>
+    <label>Entrée libre</label>
+    <textarea id="libre" placeholder="Champ libre"></textarea>
+    <div class="resineux-settings">
+      <h3>🌲 Tarifs Schaeffer rapides — résineux</h3>
+      <p class="muted">Pour chaque essence résineuse rencontrée, indiquez la hauteur moyenne de découpe des arbres de 45 cm. Cubons calcule V45 = 0,4 × 0,45² × H, puis choisit automatiquement le tarif Schaeffer rapide le plus proche.</p>
+      <div id="resineuxTarifs" class="tariff-grid"></div>
+    </div>
+    <p class="muted">Ces informations seront reprises dans les exports.</p>
+  </div>
+</section>
+
+<section id="saisie" class="tab">
+  <div class="card" id="parcelleCard">
+    <div class="section-head">
+      <h2>Parcelle forestière</h2>
+      <button id="addParcelle" class="mini plus" title="Ajouter une parcelle">+</button>
+    </div>
+    <div id="parcelles" class="grid buttons"></div>
+  </div>
+  <div class="card" id="essenceCard">
+    <h2>Essence</h2>
+    <div id="essences" class="grid essence-grid buttons"></div>
+    <div id="essencePicker" class="picker hidden">
+      <label>Ajouter une essence à l’écran principal</label>
+      <select id="essenceSelect"></select>
+      <button id="confirmEssence" class="secondary">Ajouter cette essence</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>État / qualité optionnelle</h2>
+    <div id="qualites" class="grid essence-grid buttons"></div><p class="muted quality-resume">Sélection : <span id="qualiteResume">sain</span></p>
+    <div id="qualitePicker" class="picker hidden">
+      <label>Ajouter un état / une qualité</label>
+      <select id="qualiteSelect"></select>
+      <input id="qualiteInput" type="text" placeholder="Ou saisir un nouvel état">
+      <button id="confirmQualite" class="secondary">Ajouter cette qualité</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Diamètre à 1,30 m <span id="diametreValue">—</span> cm</h2>
+    <div id="diametres" class="grid diameter-grid small buttons"></div>
+  </div>
+  <div class="card">
+    <h2>Hauteur bois d’œuvre <span id="hauteurValue">—</span> m</h2>
+    <div id="hauteurs" class="grid small buttons"></div>
+  </div>
+  <div class="card" id="cheneSupCard">
+    <h2>Chêne supérieur</h2>
+    <div id="supOptions">
+      <h3>Hauteur qualité supérieure <span id="supHauteurValue">—</span> m</h3>
+      <div id="supHauteurs" class="grid small buttons"></div>
+    </div>
+  </div>
+  <div class="card result">
+    <h2>Prévisualisation</h2>
+    <div id="preview">Sélectionnez une essence, un diamètre et une hauteur.</div>
+    <button id="addTree" class="primary">Ajouter l’arbre</button><button id="duplicateTree" class="secondary">🔁 Dupliquer dernier arbre</button><button id="cancelEdit" class="secondary hidden">Annuler la modification</button><div id="feedbackToast" class="feedback-toast hidden"></div>
+  </div>
+  <div class="card">
+    <h2>Derniers arbres modifiables</h2>
+    <div id="lastTrees"></div>
+  </div>
+</section>
+<section id="synthese" class="tab">
+  <div class="card"><h2>Synthèse par essence</h2><div id="summary"></div></div>
+  <div class="card"><h2>Feuilles Excel prévues</h2><p class="muted">Chaque groupe parcelle/essence/qualité est affecté à une feuille “Saisie ligne…”. Le modèle Excel feuillus reçoit uniquement les quantités par diamètre et hauteur.</p><div id="exportPlan"></div></div>
+  <div class="card actions">
+    <div class="lock-panel"><span id="lockStatus" class="status open">Session en cours</span><button id="toggleLock" class="secondary">Verrouiller la session</button></div>
+    <button id="exportModele" class="primary">Exporter vers le modèle Excel</button>
+    <button id="exportCsv">Exporter CSV de contrôle</button>
+    <button id="printPdf">Exporter PDF</button>
+    <button id="clearAll" class="danger">⚠️ Réinitialisation de la session</button>
+  </div>
+  <div class="card"><h2>Historique des exports</h2><div id="exportHistory"></div></div>
+</section>
+
+<section id="modeEmploi" class="tab active">
+  <div class="guide-premium-hero">
+    <div class="guide-kicker">Mode d’emploi terrain</div>
+    <h2>📘 Cubons en 30 secondes</h2>
+    <p>Créez une session, saisissez les arbres, contrôlez la synthèse, puis exportez vers le modèle Excel en fin de parcelle.</p>
+    <button id="startGuideSession" class="primary guide-start">+ Commencer une nouvelle session</button>
+  </div>
+
+  <div class="guide-flow">
+    <div class="guide-step"><div class="guide-icon">🗂️</div><div><strong>1. Créer une session</strong><span>Une session correspond à une propriété, un chantier ou une opération de martelage. Elle est sauvegardée automatiquement.</span></div></div>
+    <div class="guide-step"><div class="guide-icon">✍️</div><div><strong>2. Renseigner les paramètres</strong><span>Indiquez le nom du fichier, le martelage, les observations et les points importants avant la saisie.</span></div></div>
+    <div class="guide-step"><div class="guide-icon">🌳</div><div><strong>3. Saisir les arbres</strong><span>Pour chaque arbre : parcelle, essence, qualité éventuelle, diamètre à 1,30 m et hauteur bois d’œuvre.</span></div></div>
+    <div class="guide-step"><div class="guide-icon">⭐</div><div><strong>4. Gérer le chêne supérieur</strong><span>La hauteur de qualité supérieure est saisie séparément et envoyée vers la feuille “Plus-value qualité 1”.</span></div></div>
+    <div class="guide-step"><div class="guide-icon">📊</div><div><strong>5. Contrôler avant export</strong><span>Vérifiez la synthèse, les derniers arbres modifiables et les feuilles Excel prévues.</span></div></div>
+    <div class="guide-step"><div class="guide-icon">📤</div><div><strong>6. Exporter puis verrouiller</strong><span>Exportez en fin de parcelle. Verrouillez la session si vous souhaitez éviter toute modification accidentelle.</span></div></div>
+  </div>
+
+  <div class="guide-tips">
+    <div class="tip-card"><strong>🌧️ Mode pluie</strong><span>Augmente les zones tactiles lorsque les conditions sont mauvaises.</span></div>
+    <div class="tip-card"><strong>🖐️ Gros doigts</strong><span>Affiche des boutons encore plus larges pour une saisie plus confortable sur iPhone.</span></div>
+    <div class="tip-card"><strong>🧪 V16.1b Base vérifiée</strong><span>Le moteur de cubage est séparé entre feuillus et résineux ; Schaeffer sera ajouté plus tard.</span></div>
+  </div>
+</section>
+<section id="printArea" class="print-only"></section>
+</main>
+<script src="jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
